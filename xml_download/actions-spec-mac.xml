@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<annotation-spec>
+  <body>
+  
+    <track-spec name="gesture" type="primary" color-attr="type">
+      <attribute name="type">
+        <value-el color="green">wave</value-el>
+        <value-el color="#006400">bow</value-el>
+        <value-el color="#00ffff">cross-arms</value-el>
+        <value-el color="#0000ff">air-punch</value-el>
+        <value-el color="#add8e6">drink</value-el>
+        <value-el color="#008080">brush-teeth</value-el>
+        <value-el color="#7fffd4">high-five</value-el>
+
+        <value-el color="#ffa500">walk</value-el>
+        <value-el color="#ff8c00">turn-around</value-el>
+        <value-el color="#ffd700">hop</value-el>
+        <value-el color="#ffff00">jump</value-el>
+        <value-el color="#ff7f50">run-on-spot</value-el>
+
+        <value-el color="#ff0000">butt-kicks</value-el>
+        <value-el color="#dc143c">air-kick</value-el>
+        <value-el color="#b22222">side-kick</value-el>
+        <value-el color="#800000">cross-toe</value-el>
+        <value-el color="#1e90ff">throw</value-el>
+
+        <value-el color="#800080">sit</value-el>
+        <value-el color="#663399">stand</value-el>
+        <value-el color="magenta">squat</value-el>
+        <value-el color="#4b0082">pick-up</value-el>
+        <value-el color="#ee82ee">push-chair</value-el>
+      </attribute>
+    </track-spec>
+    
+  </body>   
+</annotation-spec>

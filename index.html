@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANVIL Video Annotation - Setup &amp; Usage Guide</title>
+<style>
+  html { scroll-behavior: smooth; }
+  :root {
+    --teal: #2E86AB;
+    --navy: #3D5A80;
+    --slate: #5C7A99;
+    --dark: #333333;
+    --mid: #555555;
+    --light: #666666;
+    --accent: #D48B0C;
+    --danger: #CC4444;
+    --bg: #FAFBFD;
+    --card: #FFFFFF;
+    --border: #E4EAF0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--bg);
+    line-height: 1.65;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 30px;
+  }
+  h1 { font-size: 1.8em; color: var(--teal); margin: 40px 0 10px; border-bottom: 3px solid var(--teal); padding-bottom: 8px; }
+  h2 { font-size: 1.35em; color: var(--navy); margin: 30px 0 10px; }
+  h3 { font-size: 1.1em; color: var(--slate); margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  a { color: var(--teal); }
+  code, .mono {
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    background: #F0F4F8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+  pre {
+    background: #1E293B;
+    color: #E2E8F0;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 0.9em;
+    margin: 10px 0;
+  }
+  .title-page {
+    text-align: center;
+    padding: 80px 0 40px;
+    border-bottom: 3px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .title-page .icon { font-size: 64px; }
+  .title-page h1 { font-size: 2.4em; border: none; display: inline-block; }
+  .title-page .subtitle { font-size: 1.2em; color: var(--navy); margin-top: 8px; }
+  .title-page .meta { color: var(--light); font-size: 0.95em; margin-top: 20px; }
+  /* ---- Wizard Styles ---- */
+  .wizard-container {
+    background: var(--card);
+    border: 2px solid var(--teal);
+    border-radius: 14px;
+    padding: 30px;
+    margin: 30px 0;
+    position: relative;
+  }
+  .wizard-container h2 {
+    text-align: center;
+    color: var(--teal);
+    margin: 0 0 8px;
+    font-size: 1.5em;
+  }
+  .wizard-container .wizard-subtitle {
+    text-align: center;
+    color: var(--mid);
+    margin-bottom: 24px;
+    font-size: 0.95em;
+  }
+  .wizard-step {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  .wizard-step.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .wizard-step h3 {
+    text-align: center;
+    color: var(--navy);
+    font-size: 1.25em;
+    margin-bottom: 20px;
+  }
+  .os-cards {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .os-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 160px;
+    flex: 1;
+    max-width: 220px;
+  }
+  .os-card:hover {
+    border-color: var(--teal);
+    background: #F0F7FF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(46,134,171,0.15);
+  }
+  .os-card.selected {
+    border-color: var(--teal);
+    background: #E8F4F8;
+    box-shadow: 0 0 0 3px rgba(46,134,171,0.2);
+  }
+  .os-card .card-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .os-card .card-label {
+    font-weight: bold;
+    color: var(--navy);
+    font-size: 1.1em;
+  }
+  .arch-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 200px;
+    flex: 1;
+    max-width: 280px;
+  }
+  .arch-card:hover {
+    border-color: var(--teal);
+    background: #F0F7FF;
+    transform: translateY(-2px);
+  }
+  .arch-card.selected {
+    border-color: var(--teal);
+    background: #E8F4F8;
+    box-shadow: 0 0 0 3px rgba(46,134,171,0.2);
+  }
+  .arch-card .card-label {
+    font-weight: bold;
+    color: var(--navy);
+    font-size: 1.05em;
+  }
+  .arch-card .card-desc {
+    color: var(--mid);
+    font-size: 0.88em;
+    margin-top: 4px;
+  }
+  .java-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    flex: 1;
+    min-width: 180px;
+    max-width: 260px;
+  }
+  .java-card:hover {
+    border-color: var(--teal);
+    background: #F0F7FF;
+    transform: translateY(-2px);
+  }
+  .java-card.selected {
+    border-color: var(--teal);
+    background: #E8F4F8;
+    box-shadow: 0 0 0 3px rgba(46,134,171,0.2);
+  }
+  .java-card .card-label {
+    font-weight: bold;
+    color: var(--navy);
+    font-size: 1em;
+  }
+  .wizard-command-box {
+    background: #1E293B;
+    color: #E2E8F0;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 0.9em;
+    margin: 12px auto;
+    max-width: 500px;
+    text-align: left;
+  }
+  .wizard-command-label {
+    text-align: center;
+    color: var(--mid);
+    font-size: 0.9em;
+    margin-top: 16px;
+    margin-bottom: 4px;
+  }
+  .wizard-explain {
+    text-align: center;
+    color: var(--slate);
+    font-size: 0.88em;
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .wizard-summary {
+    background: #F0F7FF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .wizard-summary .chip {
+    background: var(--teal);
+    color: white;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.88em;
+    font-weight: bold;
+  }
+  .wizard-summary .chip.warning-chip {
+    background: var(--accent);
+  }
+  .wizard-summary .chip-label {
+    color: var(--mid);
+    font-size: 0.85em;
+    margin-right: 4px;
+  }
+  .wizard-btn {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 20px;
+  }
+  .wizard-btn:hover {
+    background: var(--navy);
+  }
+  .wizard-btn-center {
+    text-align: center;
+  }
+  .wizard-skip {
+    display: block;
+    text-align: center;
+    margin-top: 14px;
+    color: var(--slate);
+    font-size: 0.9em;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .wizard-skip:hover {
+    color: var(--teal);
+  }
+  .wizard-progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .wizard-progress .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .wizard-progress .dot.active {
+    background: var(--teal);
+  }
+  .wizard-progress .dot.done {
+    background: #4CAF50;
+  }
+
+  /* Guide content hidden until wizard complete */
+  .guide-content {
+    display: none;
+  }
+  .guide-content.visible {
+    display: block;
+  }
+
+  /* Collapsible wizard summary after completion */
+  .wizard-complete-summary {
+    background: linear-gradient(135deg, #E8F4F8 0%, #F0F7FF 100%);
+    border: 1px solid var(--teal);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 20px 0;
+    display: none;
+    cursor: pointer;
+    transition: box-shadow 0.2s;
+  }
+  .wizard-complete-summary:hover {
+    box-shadow: 0 2px 8px rgba(46,134,171,0.15);
+  }
+  .wizard-complete-summary .summary-title {
+    font-weight: bold;
+    color: var(--teal);
+    font-size: 0.95em;
+  }
+  .wizard-complete-summary .summary-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .wizard-complete-summary .chip {
+    background: var(--teal);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 16px;
+    font-size: 0.82em;
+    font-weight: bold;
+  }
+  .wizard-complete-summary .chip.warning-chip {
+    background: var(--accent);
+  }
+
+  /* Video + Hotkey sidebar layout */
+  .video-hotkey-layout {
+    display: flex;
+    gap: 20px;
+    margin: 20px 0;
+    align-items: flex-start;
+  }
+  .video-panel {
+    flex: 1;
+    min-width: 0;
+  }
+  .video-panel video {
+    width: 100%;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    background: #000;
+  }
+  .video-placeholder {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+    border-radius: 10px;
+    border: 2px dashed var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94A3B8;
+    font-size: 1.1em;
+    text-align: center;
+    padding: 20px;
+  }
+  .hotkey-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    max-height: 700px;
+    overflow-y: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .hotkey-sidebar h3 {
+    text-align: center;
+    color: var(--teal);
+    font-size: 1em;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  .hotkey-group-title {
+    font-size: 0.8em;
+    font-weight: bold;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 12px 0 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .hotkey-group-title:first-of-type {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .hotkey-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 0.88em;
+  }
+  .hotkey-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .hotkey-key {
+    font-family: 'Cascadia Code', Consolas, monospace;
+    background: #F0F4F8;
+    border: 1px solid #D0D8E0;
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-weight: bold;
+    color: var(--teal);
+    min-width: 28px;
+    text-align: center;
+    font-size: 0.95em;
+    flex-shrink: 0;
+  }
+  .hotkey-label {
+    color: var(--dark);
+    flex: 1;
+  }
+  .keyboard-shortcut-notice {
+    background: linear-gradient(135deg, #E8F4F8 0%, #F0F7FF 100%);
+    border: 2px solid var(--teal);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .keyboard-shortcut-notice h3 {
+    color: var(--teal);
+    margin: 0 0 6px;
+    font-size: 1.1em;
+  }
+  .keyboard-shortcut-notice p {
+    color: var(--mid);
+    font-size: 0.92em;
+    margin: 0;
+  }
+  /* Interactive checklist */
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    margin: 4px 0;
+    border-radius: 6px;
+    font-size: 0.93em;
+    color: #444;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .checklist-item:hover {
+    background: #F0F7FF;
+  }
+  .checklist-item input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--teal);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .checklist-item.checked label {
+    text-decoration: line-through;
+    color: #999;
+  }
+  .checklist-item label {
+    cursor: pointer;
+    flex: 1;
+  }
+  /* Full-width hotkey reference grid */
+  .hotkey-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .hotkey-grid-col h3 {
+    font-size: 0.95em;
+    color: var(--navy);
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  @media (max-width: 768px) {
+    .hotkey-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .hotkey-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* Hotkey how-to image steps */
+  .hotkey-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 14px 0;
+  }
+  .hotkey-step-img {
+    text-align: center;
+  }
+  .hotkey-step-img img {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .hotkey-step-img p {
+    font-size: 0.82em;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+  /* User notes placeholder */
+  .user-notes-area {
+    background: #FAFBFD;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    min-height: 60px;
+    color: var(--slate);
+    font-size: 0.9em;
+    font-style: italic;
+  }
+  .xml-download-box {
+    background: #F0F7FF;
+    border: 2px solid var(--teal);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .xml-download-box .dl-btn {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1em;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .xml-download-box .dl-btn:hover {
+    background: var(--navy);
+    color: white;
+  }
+  @media (max-width: 768px) {
+    .video-hotkey-layout {
+      flex-direction: column;
+    }
+    .hotkey-sidebar {
+      width: 100%;
+      max-height: none;
+    }
+  }
+
+  /* Guide image styling */
+  .guide-img {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin: 12px 0;
+    display: block;
+  }
+
+  /* ---- TOC Styles ---- */
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 30px;
+    margin: 20px 0;
+  }
+  .toc-heading {
+    font-size: 1.15em;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 14px 0 6px;
+  }
+  .toc-heading:first-child { margin-top: 0; }
+  .toc a {
+    text-decoration: none;
+    color: var(--teal);
+    transition: color 0.2s;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+    color: var(--navy);
+  }
+  .toc-item {
+    padding: 5px 0;
+  }
+  .toc-item .part {
+    color: var(--teal);
+    font-weight: bold;
+    min-width: 60px;
+    display: inline-block;
+  }
+  .toc-sub {
+    padding: 3px 0 3px 30px;
+    font-size: 0.95em;
+    color: var(--mid);
+  }
+  /* ---- Step / Content Styles ---- */
+  .step {
+    display: flex;
+    gap: 14px;
+    margin: 12px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--teal);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.85em;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-weight: bold; color: var(--dark); }
+  .step-desc { color: var(--mid); font-size: 0.93em; margin-top: 2px; }
+  .substep {
+    padding: 3px 0 3px 44px;
+    color: var(--mid);
+    font-size: 0.93em;
+  }
+  .substep::before { content: "\25B8 "; color: var(--teal); }
+  .link-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #F0F7FF;
+    border: 1px solid #D0E3F7;
+    border-radius: 6px;
+    padding: 6px 14px;
+    margin: 6px 0 6px 44px;
+    font-size: 0.9em;
+  }
+  .link-box a { font-weight: bold; }
+  .tip {
+    background: #FFF8E7;
+    border-left: 4px solid var(--accent);
+    padding: 10px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 0.93em;
+  }
+  .tip::before { content: "\1F4A1 Tip: "; font-weight: bold; color: var(--accent); }
+  .warning {
+    background: #FFF0F0;
+    border-left: 4px solid var(--danger);
+    padding: 10px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 0.93em;
+    font-weight: bold;
+    color: var(--danger);
+  }
+  .warning::before { content: "\26A0\FE0F  Important: "; }
+  .os-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0 4px 44px;
+    font-size: 0.93em;
+  }
+  .os-option .os-icon { font-size: 1.2em; }
+  .os-option .os-name { font-weight: bold; color: var(--navy); min-width: 80px; }
+  .os-option a { font-size: 0.92em; }
+  .checkbox-item {
+    padding: 3px 0 3px 30px;
+    font-size: 0.93em;
+    color: #444;
+  }
+  .checkbox-item::before { content: "\2610  "; font-size: 1.1em; }
+  .shortcut-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0 4px 30px;
+    font-size: 0.93em;
+  }
+  .shortcut-key {
+    font-family: 'Cascadia Code', Consolas, monospace;
+    background: #F0F4F8;
+    border: 1px solid #D0D8E0;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-weight: bold;
+    color: var(--teal);
+    min-width: 120px;
+    display: inline-block;
+    text-align: center;
+  }
+  .folder-tree {
+    font-family: 'Cascadia Code', Consolas, monospace;
+    background: #F5F7FA;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin: 10px 0 10px 44px;
+    font-size: 0.88em;
+    color: var(--mid);
+    line-height: 1.8;
+  }
+  .divider { border-top: 2px solid var(--border); margin: 30px 0; }
+  .page-break { page-break-after: always; }
+  .faq-q { color: var(--slate); font-style: italic; margin: 18px 0 6px; }
+  .faq-a { padding-left: 20px; margin: 4px 0; font-size: 0.93em; color: var(--mid); }
+  .faq-a::before { content: "\2794 "; color: var(--teal); }
+  .final-note { text-align: center; padding: 40px 0; }
+  .final-note .big { font-size: 1.4em; font-weight: bold; color: var(--teal); }
+  .final-note .sub { color: var(--light); margin-top: 8px; }
+  .placeholder-box {
+    background: #F0F7FF;
+    border: 2px dashed var(--teal);
+    border-radius: 10px;
+    padding: 30px;
+    margin: 20px 0;
+    text-align: center;
+    color: var(--slate);
+  }
+  .placeholder-box h2 { color: var(--teal); margin-bottom: 10px; }
+  .back-to-toc {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.85em;
+    color: var(--slate);
+    text-decoration: none;
+  }
+  .back-to-toc:hover { text-decoration: underline; color: var(--teal); }
+  @media print {
+    body { max-width: 100%; padding: 0; }
+    .page-break { page-break-after: always; }
+    pre { white-space: pre-wrap; }
+    .wizard-container { display: none; }
+    .guide-content { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- TITLE PAGE -->
+<!-- ============================================================ -->
+<div class="title-page">
+  <div class="icon">&#127916;</div>
+  <h1>ANVIL Video Annotation</h1>
+  <div class="subtitle">Step-by-Step Setup &amp; Usage Guide</div>
+  <div style="margin: 16px 0; color: #CCDDEE;">&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;</div>
+  <div class="meta">
+    Prepared for Research Assistants<br>
+    Project Lead: Parbin Timilsina (Graduate Student)<br>
+    FAMU-FSU College of Engineering
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- INTERACTIVE SETUP QUESTIONNAIRE (WIZARD) -->
+<!-- ============================================================ -->
+<div class="wizard-container" id="wizard">
+  <h2>Setup Wizard</h2>
+  <p class="wizard-subtitle">Answer these questions and I'll point you to exactly what you need.</p>
+
+  <!-- Progress dots -->
+  <div class="wizard-progress">
+    <div class="dot active" id="dot-1"></div>
+    <div class="dot" id="dot-2"></div>
+    <div class="dot" id="dot-3"></div>
+    <div class="dot" id="dot-4"></div>
+    <div class="dot" id="dot-5"></div>
+    <div class="dot" id="dot-6"></div>
+    <div class="dot" id="dot-7"></div>
+  </div>
+
+  <!-- Previous answers summary (appears after step 1) -->
+  <div class="wizard-summary" id="wizard-chips" style="display:none;"></div>
+
+  <!-- STEP 1: Operating System -->
+  <div class="wizard-step active" id="step-1">
+    <h3>What is your operating system?</h3>
+    <div class="os-cards">
+      <div class="os-card" onclick="selectOS('windows')">
+        <span class="card-icon">&#128187;</span>
+        <span class="card-label">Windows</span>
+      </div>
+      <div class="os-card" onclick="selectOS('macos')">
+        <span class="card-icon">&#127822;&#128465;&#65039;</span>
+        <span class="card-label">macOS</span>
+      </div>
+      <div class="os-card" onclick="selectOS('linux')">
+        <span class="card-icon">&#128039;</span>
+        <span class="card-label">Linux</span>
+      </div>
+    </div>
+    <img src="guide-images/os-selection.png" class="guide-img" alt="OS selection screenshot" style="max-width:400px; margin:16px auto;" onerror="this.style.display='none'">
+    <div id="mac-joke" style="display:none; text-align:center; margin-top:16px; padding:14px 20px; background:#FFF8E7; border-radius:10px; border:1px solid #F0E0C0;">
+      <p style="color:var(--accent); font-size:0.95em; margin:0;">&#127822; <em> <strong>MacOS, $2,000 BONES down the DRAIN.</strong> This a bare minimum guide for y'all, but you like inconveniences you have a mac...</em></p>
+    </div>
+  </div>
+
+  <!-- STEP 2: Architecture -->
+  <div class="wizard-step" id="step-2">
+    <h3>What is your system build?</h3>
+
+    <!-- Windows arch content -->
+    <div id="arch-windows" style="display:none;">
+      <p class="wizard-command-label">Almost all Windows PCs are x64. To verify, open Command Prompt and run:</p>
+      <div class="wizard-command-box">wmic os get osarchitecture</div>
+      <div class="os-cards" style="margin-top:18px;">
+        <div class="arch-card" onclick="selectArch('x64')">
+          <span class="card-label">x64 (64-bit)</span>
+          <div class="card-desc">Most Windows PCs</div>
+        </div>
+        <div class="arch-card" onclick="selectArch('arm64')">
+          <span class="card-label">ARM64</span>
+          <div class="card-desc">Surface Pro X, Snapdragon laptops</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- macOS arch content -->
+    <div id="arch-macos" style="display:none;">
+      <p class="wizard-command-label">Open Terminal and run:</p>
+      <div class="wizard-command-box">uname -m</div>
+      <p class="wizard-explain"><code>x86_64</code> = Intel Mac &nbsp;|&nbsp; <code>arm64</code> = Apple Silicon (M1/M2/M3/M4)</p>
+      <div class="os-cards" style="margin-top:18px;">
+        <div class="arch-card" onclick="selectArch('x64')">
+          <span class="card-label">x64 (Intel)</span>
+          <div class="card-desc">Result was x86_64</div>
+        </div>
+        <div class="arch-card" onclick="selectArch('arm64')">
+          <span class="card-label">ARM64 (Apple Silicon)</span>
+          <div class="card-desc">Result was arm64 (M-series chip)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linux arch content -->
+    <div id="arch-linux" style="display:none;">
+      <p class="wizard-command-label">Open a terminal and run:</p>
+      <div class="wizard-command-box">uname -m</div>
+      <p class="wizard-explain"><code>x86_64</code> = x64 &nbsp;|&nbsp; <code>aarch64</code> = arm64</p>
+      <div class="os-cards" style="margin-top:18px;">
+        <div class="arch-card" onclick="selectArch('x64')">
+          <span class="card-label">x64</span>
+          <div class="card-desc">Result was x86_64</div>
+        </div>
+        <div class="arch-card" onclick="selectArch('arm64')">
+          <span class="card-label">ARM64</span>
+          <div class="card-desc">Result was aarch64</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Set Up Project Folder -->
+  <div class="wizard-step" id="step-3">
+    <h3>&#128193; Set up project folder, for organization</h3>
+    <div id="folder-instructions-mac" style="display:none;">
+      <p style="text-align:center; color:var(--navy); font-weight:bold;">Create folder in ur fInDEewRr called <code>ANVIL</code> or via Terminal using:</p>
+      <div class="wizard-command-box">mkdir ~/Desktop/ANVIL</div>
+    </div>
+    <div id="folder-instructions-linux" style="display:none;">
+      <p style="text-align:center; color:var(--navy); font-weight:bold;">Create folder on your Desktop called <code>ANVIL</code></p>
+      <p class="wizard-command-label">or Run this in your terminal:</p>
+      <div class="wizard-command-box">mkdir ~/Desktop/ANVIL</div>
+    </div>
+    <div id="folder-instructions-windows" style="display:none;">
+
+      <!-- Starter Kit option (x64 only) -->
+      <div id="starter-kit-option" style="background:linear-gradient(135deg, #E8F4F8 0%, #F0F7FF 100%); border:2px solid var(--teal); border-radius:12px; padding:20px; margin:10px 0; text-align:center;">
+        <p style="font-size:1.1em; font-weight:bold; color:var(--teal); margin:0 0 6px;">&#127775; Windows Starter Kit (Recommended)</p>
+        <p style="color:var(--mid); font-size:0.9em; margin:0 0 12px;">All-in-one ZIP with ANVIL, JavaFX, config files, and folder structure. Just download, extract, and install Java.</p>
+        <div class="link-box" style="margin:0 auto 10px; display:inline-flex;">&#128230; <a href="WindowsStarterKit.zip" download="WindowsStarterKit.zip">Download WindowsStarterKit.zip</a></div>
+        <p style="color:var(--mid); font-size:0.85em; margin:4px 0 12px;">Download the .zip &rarr; Right-click &rarr; <strong>Extract All...</strong> &rarr; put it on your Desktop or anywhere you like.</p>
+        <button class="wizard-btn" onclick="selectStarterKit(true)" style="font-size:1em; padding:10px 28px; margin-top:0;">I downloaded &amp; extracted the Starter Kit &#8594;</button>
+      </div>
+
+      <p id="starter-kit-divider" style="text-align:center; color:var(--slate); font-size:0.88em; margin:16px 0 8px;">&#9472;&#9472; or set up manually &#9472;&#9472;</p>
+
+      <p style="text-align:center; color:var(--navy); font-weight:bold;">Create folder on your Desktop called <code>ANVIL</code></p>
+      <p class="wizard-command-label">Right-click your Desktop &rarr; New &rarr; Folder &rarr; name it <code>ANVIL</code></p>
+      <div class="wizard-btn-center" style="margin-top:10px;">
+        <button class="wizard-btn" onclick="selectStarterKit(false)" style="background:var(--slate); font-size:0.95em; padding:10px 24px;">I'll set up manually &#8594;</button>
+      </div>
+    </div>
+
+    <div id="folder-instructions-other" style="display:none;">
+      <p style="text-align:center; color:var(--mid); font-size:0.9em; margin-top:14px;">
+        All your downloads (JDK installer, JavaFX SDK, ANVIL, videos, specs) will go into this folder.
+      </p>
+      <div class="wizard-btn-center">
+        <button class="wizard-btn" onclick="advanceFromFolder()">I created it - Continue &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Java JDK -->
+  <div class="wizard-step" id="step-4">
+    <h3>Do you have Java installed? (JDK 17 or higher recommended)</h3>
+    <p class="wizard-command-label" id="java-check-label">Check by running this command:</p>
+    <div class="wizard-command-box" id="java-check-cmd">java -version</div>
+    <p class="wizard-explain" id="java-check-where"></p>
+    <div class="os-cards" style="margin-top:18px;" id="java-options">
+      <div class="java-card" onclick="selectJava('yes')">
+        <span class="card-label">Yes, JDK 17+</span>
+      </div>
+      <div class="java-card" onclick="selectJava('older')">
+        <span class="card-label">Yes, but older version</span>
+      </div>
+      <div class="java-card" onclick="selectJava('no')">
+        <span class="card-label">No / Not sure</span>
+      </div>
+    </div>
+
+    <!-- JDK Download + verify panel (shown when no/older selected) -->
+    <div id="java-download-panel" style="display:none; margin-top:20px;">
+      <p style="text-align:center; font-weight:bold; color:var(--accent); margin-bottom:12px;">&#9888;&#65039; You'll need to install JDK 25. Download it here:</p>
+
+      <!-- macOS downloads -->
+      <div id="jdk-macos-x64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#127822; <strong>macOS Intel (x64):</strong>&nbsp;
+        <a href="https://download.oracle.com/java/25/latest/jdk-25_macos-x64_bin.dmg" target="_blank">jdk-25_macos-x64_bin.dmg</a>
+        <span style="color:var(--light); font-size:0.85em;">(200 MB)</span>
+      </div>
+      <div id="jdk-macos-arm64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#127822; <strong>macOS Apple Silicon (ARM64):</strong>&nbsp;
+        <a href="https://download.oracle.com/java/25/latest/jdk-25_macos-aarch64_bin.dmg" target="_blank">jdk-25_macos-aarch64_bin.dmg</a>
+        <span style="color:var(--light); font-size:0.85em;">(198 MB)</span>
+      </div>
+
+      <!-- Linux downloads -->
+      <div id="jdk-linux-x64" style="display:none;">
+        <div class="link-box" style="margin-left:0; margin-bottom:6px;">
+          &#128039; <strong>Linux x64 (Debian/Ubuntu):</strong>&nbsp;
+          <a href="https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.deb" target="_blank">jdk-25_linux-x64_bin.deb</a>
+          <span style="color:var(--light); font-size:0.85em;">(176 MB)</span>
+        </div>
+        <div class="link-box" style="margin-left:0;">
+          &#128039; <strong>Linux x64 (Fedora/RHEL):</strong>&nbsp;
+          <a href="https://download.oracle.com/java/25/latest/jdk-25_linux-x64_bin.rpm" target="_blank">jdk-25_linux-x64_bin.rpm</a>
+          <span style="color:var(--light); font-size:0.85em;">(205 MB)</span>
+        </div>
+      </div>
+      <div id="jdk-linux-arm64" style="display:none;">
+        <div class="link-box" style="margin-left:0;">
+          &#128039; <strong>Linux ARM64 (RPM):</strong>&nbsp;
+          <a href="https://download.oracle.com/java/25/latest/jdk-25_linux-aarch64_bin.rpm" target="_blank">jdk-25_linux-aarch64_bin.rpm</a>
+          <span style="color:var(--light); font-size:0.85em;">(203 MB)</span>
+        </div>
+      </div>
+
+      <!-- Windows downloads -->
+      <div id="jdk-windows-x64" style="display:none;">
+        <div class="link-box" style="margin-left:0; margin-bottom:6px;">
+          &#128187; <strong>Windows x64 Installer:</strong>&nbsp;
+          <a href="https://download.oracle.com/java/25/latest/jdk-25_windows-x64_bin.exe" target="_blank">jdk-25_windows-x64_bin.exe</a>
+          <span style="color:var(--light); font-size:0.85em;">(~160 MB)</span>
+        </div>
+        <p style="color:var(--mid); font-size:0.88em; margin:6px 0 0 0;">Download and double-click the .exe &rarr; click Next through the installer prompts &rarr; done.</p>
+      </div>
+
+      <div style="margin-top:16px; padding:14px 18px; background:#F5F7FA; border-radius:8px; border:1px solid var(--border);">
+        <p style="font-weight:bold; color:var(--navy); margin-bottom:6px;">&#128269; After installing, verify it worked:</p>
+        <p id="java-verify-where" style="color:var(--mid); font-size:0.9em; margin-bottom:6px;"></p>
+        <div class="wizard-command-box" style="margin:0;">java -version</div>
+        <p style="color:var(--mid); font-size:0.85em; margin-top:6px;">You should see a version number like <code>25.0.2</code>. If you do, you're good!</p>
+      </div>
+
+      <div class="wizard-btn-center">
+        <button class="wizard-btn" onclick="advanceFromJava()" style="font-size:1em; padding:10px 28px;">Java is installed &mdash; Continue &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: JavaFX SDK -->
+  <div class="wizard-step" id="step-5">
+    <h3>Do you have JavaFX SDK installed?</h3>
+    <p style="text-align:center; color:var(--mid); font-size:0.93em; margin-bottom:6px;">
+      ANVIL needs JavaFX for video playback. It's a separate download from Java itself.
+    </p>
+    <p class="wizard-command-label" id="javafx-check-explain"></p>
+
+    <!-- Windows Starter Kit note -->
+    <div id="javafx-starterkit-note" style="display:none; text-align:center; margin:10px 0; padding:10px 16px; background:#E8F4F8; border-radius:8px; font-size:0.92em;">
+      &#128161; <strong>Windows Starter Kit users:</strong> JavaFX is already included in the Starter Kit &mdash; select "Yes" below.
+    </div>
+
+    <div class="os-cards" style="margin-top:18px;" id="javafx-options">
+      <div class="java-card" onclick="selectJavaFX('yes')">
+        <span class="card-label">Yes, I have it</span>
+      </div>
+      <div class="java-card" onclick="selectJavaFX('no')">
+        <span class="card-label">No / Not sure</span>
+      </div>
+    </div>
+
+    <!-- JavaFX Download links (shown when no selected) -->
+    <div id="javafx-download-panel" style="display:none; margin-top:20px;">
+      <p style="text-align:center; font-weight:bold; color:var(--accent); margin-bottom:12px;">&#9888;&#65039; You'll need to download the JavaFX SDK. Grab it here:</p>
+
+      <!-- macOS downloads -->
+      <div id="javafx-macos-x64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#127822; <strong>macOS Intel (x64) JavaFX SDK:</strong>&nbsp;
+        <a href="https://download.java.net/java/GA/javafx25.0.2/1ccc8ce474414c94ade008f8833286e8/4/openjfx-25.0.2_macos-x64_bin-sdk.tar.gz" target="_blank">openjfx-25.0.2_macos-x64_bin-sdk.tar.gz</a>
+      </div>
+      <div id="javafx-macos-arm64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#127822; <strong>macOS Apple Silicon (ARM64) JavaFX SDK:</strong>&nbsp;
+        <a href="https://download.java.net/java/GA/javafx25.0.2/1ccc8ce474414c94ade008f8833286e8/4/openjfx-25.0.2_macos-aarch64_bin-sdk.tar.gz" target="_blank">openjfx-25.0.2_macos-aarch64_bin-sdk.tar.gz</a>
+      </div>
+
+      <!-- Linux downloads -->
+      <div id="javafx-linux-x64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#128039; <strong>Linux x64 JavaFX SDK:</strong>&nbsp;
+        <a href="https://download.java.net/java/GA/javafx25.0.2/1ccc8ce474414c94ade008f8833286e8/4/openjfx-25.0.2_linux-x64_bin-sdk.tar.gz" target="_blank">openjfx-25.0.2_linux-x64_bin-sdk.tar.gz</a>
+      </div>
+      <div id="javafx-linux-arm64" style="display:none;" class="link-box" style="margin-left:0;">
+        &#128039; <strong>Linux ARM64 JavaFX SDK:</strong>&nbsp;
+        <span style="color:var(--mid); font-size:0.9em;">(Not available from OpenJDK &mdash; check <a href="https://gluonhq.com/products/javafx/" target="_blank">Gluon</a>)</span>
+      </div>
+
+      <!-- Windows downloads -->
+      <div id="javafx-windows-x64" style="display:none;">
+        <div class="link-box" style="margin-left:0; margin-bottom:6px;">
+          &#128187; <strong>Windows x64 JavaFX SDK:</strong>&nbsp;
+          <a href="https://jdk.java.net/javafx25/" target="_blank">openjfx-25.0.2_windows-x64_bin-sdk.zip</a>
+        </div>
+        <p style="color:var(--mid); font-size:0.88em; margin:6px 0 0 0;">Download the .zip &rarr; Extract into your ANVIL folder &rarr; the folder <code>javafx-sdk-25.0.2</code> should sit next to ANVIL.BAT.</p>
+      </div>
+
+      <p style="text-align:center; color:var(--mid); font-size:0.88em; margin-top:12px;">Download the SDK and extract it into your <code>ANVIL</code> folder, then click Continue.</p>
+      <div class="wizard-btn-center">
+        <button class="wizard-btn" onclick="advanceFromJavaFX()" style="font-size:1em; padding:10px 28px;">JavaFX is ready &mdash; Continue &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: Download & Install ANVIL -->
+  <div class="wizard-step" id="step-6">
+    <h3>&#128230; Download &amp; Install ANVIL</h3>
+
+    <!-- Download links by OS -->
+    <div id="anvil-dl-macos" style="display:none;">
+      <div class="link-box" style="margin-left:0;">
+        &#127822; <strong>ANVIL 6.0 for macOS:</strong>&nbsp;
+        <a href="https://www.anvil-software.de/release/Anvil_6.0_Mac.jar" target="_blank">Anvil_6.0_Mac.jar</a>
+      </div>
+    </div>
+    <div id="anvil-dl-linux" style="display:none;">
+      <div class="link-box" style="margin-left:0;">
+        &#128039; <strong>ANVIL 6.0 for Linux:</strong>&nbsp;
+        <a href="https://www.anvil-software.de/release/Anvil_6.0_Linux.jar" target="_blank">Anvil_6.0_Linux.jar</a>
+      </div>
+    </div>
+    <div id="anvil-dl-windows" style="display:none;">
+      <div class="link-box" style="margin-left:0;">
+        &#128187; <strong>ANVIL 6.0 for Windows:</strong>&nbsp;
+        <a href="https://www.anvil-software.de/release/Anvil_6.0_Win32.jar" target="_blank">Anvil_6.0_Win32.jar</a>
+      </div>
+    </div>
+
+    <p style="text-align:center; color:var(--mid); font-size:0.9em; margin-top:10px;">
+      Save the <code>.jar</code> file into your <code>ANVIL</code> project folder.
+    </p>
+
+    <div class="warning" style="margin-top:16px;">
+      Do <strong>NOT</strong> extract or unzip the .jar file! It's not a regular archive &mdash; it's a Java application.
+      You need to <strong>open it with Java</strong> to run the installer.
+    </div>
+
+    <h3 style="margin-top:24px;">&#128268; How to open the .jar file</h3>
+    <p style="color:var(--mid); font-size:0.93em;">Right-click the <code>.jar</code> file &rarr; <strong>Open With</strong> &rarr; select <strong>Java</strong> (or Java(TM) Platform SE binary).</p>
+    <p style="color:var(--mid); font-size:0.88em;">Follow these screenshots:</p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:12px 0;">
+      <div style="text-align:center;">
+        <img src="guide-images/open_jar1.png" class="guide-img" alt="Step 1: Right-click the .jar file" style="max-width:260px; margin:0 auto;">
+        <p style="font-size:0.82em; color:var(--slate); margin-top:4px;">1. Right-click the .jar</p>
+      </div>
+      <div style="text-align:center;">
+        <img src="guide-images/open_jar2.png" class="guide-img" alt="Step 2: Select Open With" style="max-width:260px; margin:0 auto;">
+        <p style="font-size:0.82em; color:var(--slate); margin-top:4px;">2. Choose "Open With"</p>
+      </div>
+      <div style="text-align:center;">
+        <img src="guide-images/open_jar3.png" class="guide-img" alt="Step 3: Select Java" style="max-width:260px; margin:0 auto;">
+        <p style="font-size:0.82em; color:var(--slate); margin-top:4px;">3. Select Java</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px;">&#128295; Walking through the ANVIL installer</h3>
+    <p style="color:var(--mid); font-size:0.93em; margin-bottom:12px;">Once the installer opens, follow these steps. Click through each prompt:</p>
+
+    <div style="display:flex; flex-direction:column; gap:14px; align-items:center; margin:10px 0;">
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil1.png" class="guide-img" alt="ANVIL installer step 1" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 1:</strong> The installer welcome screen click Next.</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil2.png" class="guide-img" alt="ANVIL installer step 2" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 2:</strong> Accept terms & Click Next to continue.</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil3.png" class="guide-img" alt="ANVIL installer step 3" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 3:</strong> Click browse to put into project folder.</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil4.png" class="guide-img" alt="ANVIL installer step 4 - choose install path" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--accent); margin-top:4px; font-weight:bold;">&#9888;&#65039; Step 4: Choose install location set this to your <code>ANVIL</code> project folder (the one you created earlier) so everything is in one place!</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil5.png" class="guide-img" alt="ANVIL installer step 5" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 5:</strong> Now Save!</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil6.png" class="guide-img" alt="ANVIL installer step 6" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 6:</strong> Select YES (trust me bro...).</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil7.png" class="guide-img" alt="ANVIL installer step 7" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 7:</strong> Click Next to continue and finish.</p>
+      </div>
+      <div style="text-align:center; max-width:600px;">
+        <img src="guide-images/inst_anvil8.png" class="guide-img" alt="ANVIL installer step 8 - complete" style="max-width:100%; margin:0 auto;">
+        <p style="font-size:0.85em; color:var(--slate); margin-top:4px;"><strong>Step 8:</strong> Installation complete! You can now open ANVIL.BAT</p>
+      </div>
+    </div>
+
+    <div class="wizard-btn-center" style="margin-top:20px;">
+      <button class="wizard-btn" onclick="advanceFromAnvil()">ANVIL is installed Continue &#8594;</button>
+    </div>
+  </div>
+
+  <!-- STEP 7: Summary -->
+  <div class="wizard-step" id="step-7">
+    <h3>&#9989; You're all set! Here's your setup summary:</h3>
+    <p style="text-align:center; color:var(--mid); font-size:0.93em; margin-top:10px;">
+      Everything should be installed. The guide below has the annotation workflow/guide.
+    </p>
+    <div class="wizard-btn-center">
+      <button class="wizard-btn" onclick="completeWizard()">&#128640; Take me to the annotation guide</button>
+    </div>
+  </div>
+
+  <!-- Skip link -->
+  <a class="wizard-skip" onclick="skipWizard()">Skip wizard, show full guide &#8594;</a>
+</div>
+
+<!-- Collapsed summary shown after wizard completion -->
+<div class="wizard-complete-summary" id="wizard-done-summary" onclick="toggleWizard()">
+  <span class="summary-title">&#128295; Your Setup <span style="font-weight:normal; font-size:0.9em;">(click to expand wizard)</span></span>
+  <div class="summary-chips" id="done-chips"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ALL GUIDE CONTENT (hidden until wizard complete) -->
+<!-- ============================================================ -->
+<div class="guide-content" id="guide-content">
+
+<!-- ============================================================ -->
+<!-- TABLE OF CONTENTS -->
+<!-- ============================================================ -->
+<h1 id="toc">&#128209; Table of Contents</h1>
+<div class="toc">
+
+  <div class="toc-heading"><a href="#annotation-guide">Section 1: Project Annotation Guide</a></div>
+  <div class="toc-sub"><a href="#project-files">1.1 Getting Project Files</a></div>
+  <div class="toc-sub"><a href="#using-anvil">1.2 Annotation Guide Video &amp; Hotkeys</a></div>
+  <div class="toc-sub"><a href="#packaging">1.3 Packaging &amp; Sending Work</a></div>
+  <div class="toc-sub"><a href="#troubleshooting">1.4 Troubleshooting &amp; FAQs</a></div>
+
+</div>
+
+<div class="divider"></div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: PROJECT ANNOTATION GUIDE -->
+<!-- ============================================================ -->
+<h1 id="annotation-guide">Project Annotation Guide</h1>
+<p>This section covers the annotation workflow and should apply to <strong>all platforms</strong> (Windows, Linux, maybe... macOS). Make sure ANVIL is installed properly before continuing.</p>
+<a href="#toc" class="back-to-toc">&#8593; Back to Table of Contents</a>
+
+<div class="divider"></div>
+
+<!-- ============================================================ -->
+<!-- 1.1 - PROJECT FILES -->
+<!-- ============================================================ -->
+<h2 id="project-files">1.1 &#128194; Getting Your Project Files</h2>
+<p>Before you start annotating, you need two things: the <strong>project videos</strong> and the <strong>action specification file</strong> (.xml).</p>
+
+<h3>&#128203; Step A: Download the Action Specification File</h3>
+<p>This XML file defines all the gesture categories and keyboard shortcuts used in ANVIL. Download it and place it in your <code>spec/</code> folder.</p>
+
+<div class="tip"><strong>.xml Already In WindowsStarterKit</strong></div>
+
+<div class="xml-download-box">
+  <p id="xml-download-label" style="font-weight:bold; color:var(--navy); font-size:1.05em; margin-bottom:4px;">Action Specification File (actions-spec.xml)</p>
+  <p style="color:var(--mid); font-size:0.9em;">This file tells ANVIL what gestures to look for and maps keyboard shortcuts to each action.</p>
+  <a id="xml-download-link" href="xml_download/actions-spec.xml" download="actions-spec.xml" class="dl-btn">Download actions-spec.xml</a>
+  <p style="color:var(--slate); font-size:0.82em; margin-top:10px;">Save this file to: <code>your-ANVIL-folder/spec/actions-spec.xml</code></p>
+</div>
+
+<div class="warning">NO NEED to modify the .xml specification file!</div>
+
+<h3>&#127909; Step B: Download the Videos</h3>
+
+<div class="video-download-box">
+  <p style="font-weight:bold; color:var(--navy); font-size:1.05em; margin-bottom:4px;">Project Videos (.mp4)</p>
+  <p style="color:var(--mid); font-size:0.9em;">This folder contains mp4s that will be annotated in ANVIL</p>
+  <a href="project_videos.zip" download="project_videos.zip" class="dl-btn">Download project_videos.zip</a>
+  <p style="color:var(--slate); font-size:0.82em; margin-top:10px;">Save this folder to: <code>your-ANVIL-folder/spec/actions-spec.xml</code></p>
+</div>
+
+<div class="divider page-break"></div>
+
+<!-- ============================================================ -->
+<!-- 1.2 - ANNOTATION GUIDE VIDEO + HOTKEYS -->
+<!-- ============================================================ -->
+<h2 id="using-anvil">1.2 &#127916; Annotation Guide Video &amp; Hotkeys</h2>
+<p>Watch the video below to learn how your expected to annotate project videos. Use the gesture hotkey reference underneath as a cheat sheet while you work.</p>
+
+<!-- Video Player (full width) -->
+<div class="video-panel">
+  <video controls preload="metadata" style="width:100%;">
+    <source src="annotation_guide_video/Recording-Demo.mp4" type="video/mp4">
+    <source src="annotation_guide_video/guide.webm" type="video/webm">
+  </video>
+  <div class="video-placeholder" id="video-fallback" style="display:none;">
+    &#127916; Annotation guide video not found.<br>
+    Place your video in: <code>annotation_guide_video/</code>
+  </div>
+  <script>
+    (function(){
+      var v = document.querySelector('.video-panel video');
+      v.addEventListener('error', function() {
+        v.style.display = 'none';
+        document.getElementById('video-fallback').style.display = 'flex';
+      }, true);
+    })();
+  </script>
+</div>
+
+<div class="divider"></div>
+
+<!-- ============================================================ -->
+<!-- HOW TO USE KEYBOARD SHORTCUTS -->
+<!-- ============================================================ -->
+<h3 id="hotkey-howto">How to Use Keyboard Shortcuts in ANVIL</h3>
+<p>The playback controls sit at the bottom of the ANVIL window. Here's how they work:</p>
+
+<div class="hotkey-steps">
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause1.png" alt="ANVIL playback controls bar" style="max-width:280px;">
+    <p><strong>1.</strong> The playback control bar, click play button then space, for ANVIL Controls to always work.</p>
+  </div>
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause2.png" alt="Annotation timeline with gesture track" style="max-width:340px;">
+    <p><strong>2.</strong> Hit F1(Mac:1), position start line (green line) will appear.</p>
+  </div>
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause3.png" alt="Creating an annotation segment" style="max-width:300px;">
+    <p><strong>3.</strong> Hit F2(Mac:2), creates new element between start and end lines. (Grey box)</p>
+  </div>
+</div>
+<div class="hotkey-steps">
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause4.png" alt="Cursor position on timeline" style="max-width:240px;">
+    <p><strong>4.</strong> After completing all your annotations it should look like above.</p>
+  </div>
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause5.png" alt="Labeled annotation with color" style="max-width:240px;">
+    <p><strong>5.</strong> To label each annotation, click on grey box to highlight it, and hit according hotkey from refrence below.</p>
+  </div>
+  <div class="hotkey-step-img">
+    <img src="guide-images/anvil_playpause6.png" alt="Multiple labeled annotations" style="max-width:240px;">
+    <p><strong>6.</strong> How it will look once labeled</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ============================================================ -->
+<!-- GESTURE HOTKEY REFERENCE (full width, 4 columns) -->
+<!-- ============================================================ -->
+<h3>Gesture Hotkey Reference</h3>
+<p>Press according keys to label a selected segment to quickly assign the gesture type.</p>
+
+<div class="hotkey-grid">
+
+  <div class="hotkey-grid-col">
+    <h3>Arm / Hand Gestures</h3>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:green;"></span><span class="hotkey-key">W</span><span class="hotkey-label">wave</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:darkgreen;"></span><span class="hotkey-key">&mdash;</span><span class="hotkey-label">bow</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:cyan;"></span><span class="hotkey-key">C</span><span class="hotkey-label">cross-arms</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:blue;"></span><span class="hotkey-key">A</span><span class="hotkey-label">air-punch</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:lightblue;"></span><span class="hotkey-key">D</span><span class="hotkey-label">drink</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:tan;"></span><span class="hotkey-key">B</span><span class="hotkey-label">brush-teeth</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:aquamarine;"></span><span class="hotkey-key">F</span><span class="hotkey-label">high-five</span></div>
+  </div>
+
+  <div class="hotkey-grid-col">
+    <h3>Locomotion</h3>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:orange;"></span><span class="hotkey-key">W</span><span class="hotkey-label">walk</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:darkorange;"></span><span class="hotkey-key">T</span><span class="hotkey-label">turn-around</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:gold;"></span><span class="hotkey-key">H</span><span class="hotkey-label">hop</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:yellow;"></span><span class="hotkey-key">J</span><span class="hotkey-label">jump</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:coral;"></span><span class="hotkey-key">R</span><span class="hotkey-label">run-on-spot</span></div>
+  </div>
+
+  <div class="hotkey-grid-col">
+    <h3>Kicking Actions</h3>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:red;"></span><span class="hotkey-key">9</span><span class="hotkey-label">butt-kicks</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:crimson;"></span><span class="hotkey-key">8</span><span class="hotkey-label">air-kick</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:firebrick;"></span><span class="hotkey-key">7</span><span class="hotkey-label">side-kick</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:maroon;"></span><span class="hotkey-key">6</span><span class="hotkey-label">cross-toe</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:dodgerblue;"></span><span class="hotkey-key">5</span><span class="hotkey-label">throw</span></div>
+  </div>
+
+  <div class="hotkey-grid-col">
+    <h3>Body Posture</h3>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:purple;"></span><span class="hotkey-key">4</span><span class="hotkey-label">sit</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:rebeccapurple;"></span><span class="hotkey-key">3</span><span class="hotkey-label">stand</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:magenta;"></span><span class="hotkey-key">2</span><span class="hotkey-label">squat</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:indigo;"></span><span class="hotkey-key">1</span><span class="hotkey-label">pick-up</span></div>
+    <div class="hotkey-row"><span class="hotkey-color" style="background:violet;"></span><span class="hotkey-key">0</span><span class="hotkey-label">push-chair</span></div>
+  </div>
+
+</div>
+
+<div class="divider"></div>
+
+<!-- ANVIL App Controls -->
+<h3>ANVIL Controls</h3>
+<div style="display:flex; flex-wrap:wrap; gap:16px;">
+  <div class="shortcut-row"><span class="shortcut-key">Spacebar</span> Play / Pause</div>
+  <div class="shortcut-row"><span class="shortcut-key">F1(Mac:1)</span> Position start line</div>
+  <div class="shortcut-row"><span class="shortcut-key">F2(Mac:2)</span> Create new element between start and end lines</div>
+  <div class="shortcut-row"><span class="shortcut-key">F3(Mac:3)</span> Create new element and open edit dialog</div>
+  <div class="shortcut-row"><span class="shortcut-key">Ctrl + Right Arrow</span> Some video frames forward</div>
+  <div class="shortcut-row"><span class="shortcut-key">Right Arrow</span> One video frame forward</div>
+  <div class="shortcut-row"><span class="shortcut-key">Ctrl + Left Arrow</span> Some video frames backward</div>
+  <div class="shortcut-row"><span class="shortcut-key">Left Arrow</span> One video frame backward</div>
+  <div class="shortcut-row"><span class="shortcut-key">Delete</span> Delete selected element</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Interactive Annotation Checklist -->
+<h3>Annotation Checklist</h3>
+<div class="checklist-item" onclick="this.classList.toggle('checked'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+  <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('checked', this.checked);">
+  <label>All videos have been watched completely</label>
+</div>
+<div class="checklist-item" onclick="this.classList.toggle('checked'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+  <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('checked', this.checked);">
+  <label>Every gesture/action has been annotated</label>
+</div>
+<div class="checklist-item" onclick="this.classList.toggle('checked'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+  <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('checked', this.checked);">
+  <label>Annotation labels match the specification categories</label>
+</div>
+<div class="checklist-item" onclick="this.classList.toggle('checked'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+  <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('checked', this.checked);">
+  <label>All .anvil files are saved in the annotations/ folder</label>
+</div>
+<div class="checklist-item" onclick="this.classList.toggle('checked'); this.querySelector('input').checked = !this.querySelector('input').checked;">
+  <input type="checkbox" onclick="event.stopPropagation(); this.parentElement.classList.toggle('checked', this.checked);">
+  <label>File names clearly correspond to their videos</label>
+</div>
+
+<div class="divider page-break"></div>
+
+<!-- ============================================================ -->
+<!-- 1.3 - PACKAGING & SENDING -->
+<!-- ============================================================ -->
+<h2 id="packaging">1.3 &#128228; Packaging &amp; Sending Your Work</h2>
+<p>Finished annotating!!! Let's get everything sent to Parbin.</p>
+
+<h3>&#128230; Step A: Create a ZIP Folder</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-content">
+    <div class="step-title">Navigate to your ANVIL folder</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-content">
+    <div class="step-title">Select the annotations/ folder</div>
+    <div class="step-desc">Right-click on your <code>annotations/</code> folder (with all your .anvil files).</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-content">
+    <div class="step-title">Compress to ZIP</div>
+    <div class="step-desc">
+      <strong>Windows 11:</strong> Right-click &rarr; <strong>Compress to ZIP file</strong><br>
+      <strong>Windows 10:</strong> Right-click &rarr; <strong>Send to &rarr; Compressed (zipped) folder</strong><br>
+      <strong>macOS:</strong> Right-click &rarr; <strong>Compress</strong><br>
+      <strong>Linux:</strong> <code>zip -r annotations.zip annotations/</code>
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <div class="step-content">
+    <div class="step-title">Rename the ZIP file</div>
+    <div class="step-desc">Name it clearly: <code>YourLastName_Annotations.zip</code></div>
+  </div>
+</div>
+
+<h3>&#128231; Step B: Send to Parbin Timilsina</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-content">
+    <div class="step-title">Compose a new email</div>
+    <div class="step-desc">Send to: <strong><a href="mailto:pt23@fsu.edu">pt23@fsu.edu</a></strong></div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-content">
+    <div class="step-title">Attach the ZIP file</div>
+  </div>
+</div>
+
+<div class="tip">If the ZIP file is too large for email (usually >25MB), upload it to your FSU OneDrive and share the link instead.</div>
+<div class="warning">Make sure your ZIP contains ONLY the .anvil annotation files, not original videos (OG videos are huge and Parbin already has them).</div>
+
+<div class="divider page-break"></div>
+
+<!-- ============================================================ -->
+<!-- 1.4 - TROUBLESHOOTING -->
+<!-- ============================================================ -->
+<h2 id="troubleshooting">1.4 &#10067; Troubleshooting &amp; FAQs</h2>
+
+<h3 class="faq-q">"Video is blank / black screen when I open it"</h3>
+<p>This usually not a big deal ANVIL is tweaky. Follow these steps:</p>
+<div class="hotkey-steps" style="margin:16px 0;">
+  <div class="hotkey-step">
+    <p><strong>Step 1:</strong> See a blank video window like this, procceed to step 3:</p>
+    <img src="guide-images/anvil_trouble1.png" class="guide-img" alt="Blank video window in ANVIL" onerror="this.style.display='none'">
+  </div>
+  <div class="hotkey-step">
+    <p><strong>Step 2:</strong> Check if the scrollbar/timeline area at the bottom is present. If not there before going to step 3, click + and - then procceed to step 3:</p>
+    <img src="guide-images/anvil_trouble2.png" class="guide-img" alt="Scrollbar area with annotations visible" onerror="this.style.display='none'">
+  </div>
+  <div class="hotkey-step">
+    <p><strong>Step 3:</strong> To fix blank and/or missing scrollbar re-open by, Clicking <strong>Open Folder</strong>:</p>
+    <img src="guide-images/anvil_trouble3.png" class="guide-img" alt="File menu showing video codec null" onerror="this.style.display='none'">
+  </div>
+  <div class="hotkey-step">
+    <p><strong>Step 4:</strong> Find your way to your project videos and re-open the annotation file to reload the video:</p>
+    <img src="guide-images/anvil_trouble4.png" class="guide-img" alt="Reopen video file dialog" onerror="this.style.display='none'">
+  </div>
+</div>
+
+<h3 class="faq-q">"ANVIL won't open when I double-click ANVIL.BAT"</h3>
+<div class="faq-a">Is Java JDK installed? (Re-run the Setup Wizard if needed)</div>
+<div class="faq-a">Is JavaFX SDK extracted in the right place? (The Starter Kit includes it automatically)</div>
+<div class="faq-a">Try right-clicking ANVIL.BAT &rarr; Run as administrator</div>
+<div class="faq-a">Open Cmd Prompt, <code>cd</code> into the ANVIL folder, and type <code>ANVIL.BAT</code> to see any error messages</div>
+
+<h3 class="faq-q">"The video won't play / crashes with an error"</h3>
+<div class="faq-a">This is most-likely due to missing JavaFX issue. Verify the <code>javafx-sdk-25.0.2</code> folder is in the right place next to ANVIL.BAT</div>
+<div class="faq-a">Check that <code>anvil-config.xml</code> has <code>&lt;player framework="JavaFX"&gt;</code></div>
+<div class="faq-a">Make sure to downloaded the <strong>SDK</strong> (not jmods or source) from the JavaFX page</div>
+<div class="faq-a">If error says <code>NoClassDefFoundError: javafx/scene/media/Media</code>, the JavaFX lib folder is missing or in the wrong path</div>
+
+<h3 class="faq-q">"I get a 'java is not recognized' error"</h3>
+<div class="faq-a">Java isn't in system PATH. Reinstall JDK 25 (the installer should set this automatically)</div>
+<div class="faq-a">Close and reopen Cmd Prompt after installing Java &ndash; PATH update requires terminal restart</div>
+
+<h3 class="faq-q">"I can't access the SharePoint links"</h3>
+<div class="faq-a">Make sure you're on FAMU/FSU email account</div>
+<div class="faq-a">Contact Parbin at <a href="mailto:pt23@fsu.edu">pt23@fsu.edu</a> if access issues persist</div>
+
+<h3 class="faq-q">"I'm not sure which gesture label to use"</h3>
+<div class="faq-a">Refer to annotation guide video</div>
+<div class="faq-a">If still unsure, make a note and ask Parbin for clarification</div>
+
+<h3 class="faq-q">"macOS blocks ANVIL from running"</h3>
+<div class="faq-a">Most sensible option - throw in trash and buy windows</div>
+<div class="faq-a">Desperate option - got to System Settings &rarr; Privacy &amp; Security &rarr; click "Open Anyway" next to the ANVIL warning</div>
+
+<h3>Need More Help?</h3>
+<p>&#128231; <strong>Email Parbin Timilsina:</strong> <a href="mailto:pt23@fsu.edu">pt23@fsu.edu</a></p>
+<p>&#127760; <strong>ANVIL Website:</strong> <a href="https://www.anvil-software.de" target="_blank">https://www.anvil-software.de</a></p>
+
+<a href="#toc" class="back-to-toc">&#8593; Back to Table of Contents</a>
+
+<div class="divider page-break"></div>
+
+</div><!-- end .guide-content -->
+
+<div class="final-note">
+  <div class="big">Thank you for contributing to this research project!</div>
+  <div class="sub">Guide By: Kale Sinclair | FSUemail: krs24d@fsu.edu | Phone#: (904) 318-2445</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- JAVASCRIPT: Wizard State Machine -->
+<!-- ============================================================ -->
+<script>
+(function() {
+  var TOTAL_STEPS = 7;
+
+  // Wizard state
+  var currentStep = 1;
+  var selections = {
+    os: null,
+    arch: null,
+    starterKit: false,
+    java: null,
+    javafx: null
+  };
+
+  var osLabels = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
+  var archLabels = { x64: 'x64', arm64: 'ARM64' };
+  var javaLabels = { yes: 'Java 17+ installed', older: 'Older Java (needs upgrade)', no: 'No Java (needs install)' };
+  var javafxLabels = { yes: 'JavaFX installed', no: 'JavaFX needed' };
+
+  // Expose functions to global scope for onclick handlers
+
+  // Step 1 → Step 2
+  window.selectOS = function(os) {
+    selections.os = os;
+    highlightCard('step-1', os);
+
+    // Show macOS joke
+    var joke = document.getElementById('mac-joke');
+    if (joke) joke.style.display = (os === 'macos') ? 'block' : 'none';
+
+    // Delay to let user see their selection + joke
+    var delay = (os === 'macos') ? 1800 : 250;
+    setTimeout(function() { showStep(2); }, delay);
+  };
+
+  // Step 2 → Step 3
+  window.selectArch = function(arch) {
+    selections.arch = arch;
+    highlightCard('step-2', arch);
+    setTimeout(function() { showStep(3); }, 250);
+  };
+
+  // Step 3 → Step 4 (for non-Windows or manual Windows)
+  window.advanceFromFolder = function() {
+    showStep(4);
+  };
+
+  // Step 3 Windows: Starter Kit choice
+  window.selectStarterKit = function(useSK) {
+    selections.starterKit = useSK;
+    if (useSK) {
+      // Starter Kit includes JavaFX and ANVIL, so mark those as done
+      selections.javafx = 'yes';
+    }
+    showStep(4); // Always go to Java check — even Starter Kit needs Java installed
+  };
+
+  // Step 4 → Step 5 (or skip to 7 for Starter Kit users with Java)
+  window.selectJava = function(java) {
+    selections.java = java;
+    highlightCard('step-4', java);
+
+    if (java === 'yes') {
+      document.getElementById('java-download-panel').style.display = 'none';
+      if (selections.starterKit) {
+        // Starter Kit + Java already installed → skip to summary
+        setTimeout(function() { showStep(7); }, 250);
+      } else {
+        setTimeout(function() { showStep(5); }, 250);
+      }
+    } else {
+      // Needs Java — show download links for their OS + arch
+      showJavaDownloads();
+    }
+  };
+
+  window.advanceFromJava = function() {
+    if (selections.starterKit) {
+      // Starter Kit includes JavaFX and ANVIL — skip to summary
+      showStep(7);
+    } else {
+      showStep(5);
+    }
+  };
+
+  // Step 5 → Step 6 (or show downloads first)
+  window.selectJavaFX = function(javafx) {
+    selections.javafx = javafx;
+    highlightCard('step-5', javafx);
+
+    if (javafx === 'yes') {
+      document.getElementById('javafx-download-panel').style.display = 'none';
+      setTimeout(function() { showStep(6); }, 250);
+    } else {
+      showJavaFXDownloads();
+    }
+  };
+
+  window.advanceFromJavaFX = function() {
+    showStep(6);
+  };
+
+  // Step 6 → Step 7
+  window.advanceFromAnvil = function() {
+    showStep(7);
+  };
+
+  window.completeWizard = function() {
+    var guideContent = document.getElementById('guide-content');
+    var wizard = document.getElementById('wizard');
+    var doneSummary = document.getElementById('wizard-done-summary');
+
+    guideContent.classList.add('visible');
+    wizard.style.display = 'none';
+    doneSummary.style.display = 'block';
+
+    // OS-aware XML download link
+    if (selections.os === 'macos') {
+      var xmlLink = document.getElementById('xml-download-link');
+      var xmlLabel = document.getElementById('xml-download-label');
+      if (xmlLink) {
+        xmlLink.href = 'xml_download/actions-spec-mac.xml';
+        xmlLink.setAttribute('download', 'actions-spec-mac.xml');
+        xmlLink.textContent = 'Download actions-spec-mac.xml';
+      }
+      if (xmlLabel) {
+        xmlLabel.textContent = 'Action Specification File (actions-spec-mac.xml)';
+      }
+    }
+
+    // Build collapsed summary chips
+    var doneChips = document.getElementById('done-chips');
+    doneChips.innerHTML = buildChipsHTML();
+
+    // Scroll to the annotation guide
+    var target = '#annotation-guide';
+
+    setTimeout(function() {
+      var el = document.querySelector(target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  window.skipWizard = function() {
+    var guideContent = document.getElementById('guide-content');
+    var wizard = document.getElementById('wizard');
+
+    guideContent.classList.add('visible');
+    wizard.style.display = 'none';
+
+    setTimeout(function() {
+      var toc = document.getElementById('toc');
+      if (toc) toc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  window.toggleWizard = function() {
+    var wizard = document.getElementById('wizard');
+    var doneSummary = document.getElementById('wizard-done-summary');
+
+    if (wizard.style.display === 'none') {
+      wizard.style.display = 'block';
+      doneSummary.style.display = 'none';
+    } else {
+      wizard.style.display = 'none';
+      doneSummary.style.display = 'block';
+    }
+  };
+
+  function showJavaDownloads() {
+    var panel = document.getElementById('java-download-panel');
+    panel.style.display = 'block';
+
+    // Hide all download sub-divs first
+    var ids = ['jdk-macos-x64','jdk-macos-arm64','jdk-linux-x64','jdk-linux-arm64','jdk-windows-x64'];
+    for (var i = 0; i < ids.length; i++) {
+      document.getElementById(ids[i]).style.display = 'none';
+    }
+
+    // Show the right one based on OS + arch
+    var os = selections.os;
+    var arch = selections.arch;
+    if (os === 'macos' && arch === 'x64') document.getElementById('jdk-macos-x64').style.display = 'block';
+    if (os === 'macos' && arch === 'arm64') document.getElementById('jdk-macos-arm64').style.display = 'block';
+    if (os === 'linux' && arch === 'x64') document.getElementById('jdk-linux-x64').style.display = 'block';
+    if (os === 'linux' && arch === 'arm64') document.getElementById('jdk-linux-arm64').style.display = 'block';
+    if (os === 'windows') document.getElementById('jdk-windows-x64').style.display = 'block';
+
+    // Set the verification instruction text
+    var verifyWhere = document.getElementById('java-verify-where');
+    if (verifyWhere) {
+      if (os === 'windows') {
+        verifyWhere.textContent = 'Open Command Prompt (search "cmd" in Start menu) and run:';
+      } else if (os === 'macos') {
+        verifyWhere.textContent = 'Open a new Terminal window and run:';
+      } else {
+        verifyWhere.textContent = 'Open a new terminal and run:';
+      }
+    }
+  }
+
+  function showJavaFXDownloads() {
+    var panel = document.getElementById('javafx-download-panel');
+    panel.style.display = 'block';
+
+    // Hide all download sub-divs first
+    var ids = ['javafx-macos-x64','javafx-macos-arm64','javafx-linux-x64','javafx-linux-arm64','javafx-windows-x64'];
+    for (var i = 0; i < ids.length; i++) {
+      document.getElementById(ids[i]).style.display = 'none';
+    }
+
+    // Show the right one based on OS + arch
+    var os = selections.os;
+    var arch = selections.arch;
+    if (os === 'macos' && arch === 'x64') document.getElementById('javafx-macos-x64').style.display = 'block';
+    if (os === 'macos' && arch === 'arm64') document.getElementById('javafx-macos-arm64').style.display = 'block';
+    if (os === 'linux' && arch === 'x64') document.getElementById('javafx-linux-x64').style.display = 'block';
+    if (os === 'linux' && arch === 'arm64') document.getElementById('javafx-linux-arm64').style.display = 'block';
+    if (os === 'windows') document.getElementById('javafx-windows-x64').style.display = 'block';
+  }
+
+  function showStep(n) {
+    currentStep = n;
+
+    // Hide all steps
+    var steps = document.querySelectorAll('.wizard-step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.remove('active');
+    }
+
+    // Show target step
+    var target = document.getElementById('step-' + n);
+    if (target) target.classList.add('active');
+
+    // Update progress dots
+    for (var j = 1; j <= TOTAL_STEPS; j++) {
+      var dot = document.getElementById('dot-' + j);
+      if (!dot) continue;
+      dot.className = 'dot';
+      if (j < n) dot.classList.add('done');
+      if (j === n) dot.classList.add('active');
+    }
+
+    // Update summary chips
+    updateChips();
+
+    // Step-specific logic
+
+    // Step 2: Architecture — show the right OS-specific arch options
+    if (n === 2) {
+      document.getElementById('arch-windows').style.display = (selections.os === 'windows') ? 'block' : 'none';
+      document.getElementById('arch-macos').style.display = (selections.os === 'macos') ? 'block' : 'none';
+      document.getElementById('arch-linux').style.display = (selections.os === 'linux') ? 'block' : 'none';
+    }
+
+    // Step 3: Folder setup — show OS-specific folder instructions
+    if (n === 3) {
+      document.getElementById('folder-instructions-windows').style.display = (selections.os === 'windows') ? 'block' : 'none';
+      document.getElementById('folder-instructions-mac').style.display = (selections.os === 'macos') ? 'block' : 'none';
+      document.getElementById('folder-instructions-linux').style.display = (selections.os === 'linux') ? 'block' : 'none';
+      document.getElementById('folder-instructions-other').style.display = (selections.os !== 'windows') ? 'block' : 'none';
+
+      // Hide Starter Kit option for Windows ARM64 (kit is x64 only)
+      var showSK = (selections.os === 'windows' && selections.arch !== 'arm64');
+      var skOption = document.getElementById('starter-kit-option');
+      var skDivider = document.getElementById('starter-kit-divider');
+      if (skOption) skOption.style.display = showSK ? 'block' : 'none';
+      if (skDivider) skDivider.style.display = showSK ? 'block' : 'none';
+    }
+
+    // Step 4: Java check — reset download panel, set OS-specific instructions
+    if (n === 4) {
+      document.getElementById('java-download-panel').style.display = 'none';
+      var label = document.getElementById('java-check-where');
+      if (selections.os === 'windows') {
+        label.textContent = 'Run this in Command Prompt (search "cmd" in Start menu)';
+      } else if (selections.os === 'macos') {
+        label.textContent = 'Run this in Terminal (Applications \u2192 Utilities \u2192 Terminal)';
+      } else {
+        label.textContent = 'Run this in your terminal emulator';
+      }
+    }
+
+    // Step 5: JavaFX check — reset download panel, show Starter Kit hint for Windows
+    if (n === 5) {
+      document.getElementById('javafx-download-panel').style.display = 'none';
+      var skNote = document.getElementById('javafx-starterkit-note');
+      skNote.style.display = (selections.os === 'windows' && selections.starterKit) ? 'block' : 'none';
+      var fxExplain = document.getElementById('javafx-check-explain');
+      if (selections.os === 'windows') {
+        fxExplain.textContent = 'Check if your ANVIL folder contains a javafx-sdk-* directory.';
+      } else {
+        fxExplain.textContent = 'Check if your ANVIL folder contains a javafx-sdk-* directory, or if you downloaded it separately.';
+      }
+    }
+
+    // Step 6: ANVIL download — show the right OS download link
+    if (n === 6) {
+      document.getElementById('anvil-dl-windows').style.display = (selections.os === 'windows') ? 'block' : 'none';
+      document.getElementById('anvil-dl-macos').style.display = (selections.os === 'macos') ? 'block' : 'none';
+      document.getElementById('anvil-dl-linux').style.display = (selections.os === 'linux') ? 'block' : 'none';
+    }
+
+    // Step 7: Summary — build chips and show install notes
+    if (n === 7) {
+      var finalSummary = document.getElementById('final-summary');
+      finalSummary.innerHTML = buildChipsHTML();
+
+      var javaNote = document.getElementById('java-install-note');
+      javaNote.style.display = (selections.java === 'no' || selections.java === 'older') ? 'block' : 'none';
+
+      var fxNote = document.getElementById('javafx-install-note');
+      fxNote.style.display = (selections.javafx === 'no') ? 'block' : 'none';
+    }
+  }
+
+  function updateChips() {
+    var chipsContainer = document.getElementById('wizard-chips');
+    if (!selections.os) {
+      chipsContainer.style.display = 'none';
+      return;
+    }
+    chipsContainer.style.display = 'flex';
+    chipsContainer.innerHTML = buildChipsHTML();
+  }
+
+  function buildChipsHTML() {
+    var html = '';
+    if (selections.os) {
+      html += '<span class="chip-label">OS:</span><span class="chip">' + osLabels[selections.os] + '</span>';
+    }
+    if (selections.arch) {
+      html += '<span class="chip-label">Arch:</span><span class="chip">' + archLabels[selections.arch] + '</span>';
+    }
+    if (selections.starterKit) {
+      html += '<span class="chip">Starter Kit</span>';
+    }
+    if (selections.java) {
+      var isJavaWarn = (selections.java === 'no' || selections.java === 'older');
+      html += '<span class="chip-label">Java:</span><span class="chip' + (isJavaWarn ? ' warning-chip' : '') + '">' + javaLabels[selections.java] + '</span>';
+    }
+    if (selections.javafx && !selections.starterKit) {
+      var isFxWarn = (selections.javafx === 'no');
+      html += '<span class="chip-label">JavaFX:</span><span class="chip' + (isFxWarn ? ' warning-chip' : '') + '">' + javafxLabels[selections.javafx] + '</span>';
+    }
+    return html;
+  }
+
+  function highlightCard(stepId, value) {
+    var step = document.getElementById(stepId);
+    var cards = step.querySelectorAll('.os-card, .arch-card, .java-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.remove('selected');
+    }
+    var allCards = step.querySelectorAll('.os-card, .arch-card, .java-card');
+    for (var k = 0; k < allCards.length; k++) {
+      var onclick = allCards[k].getAttribute('onclick');
+      if (onclick && onclick.indexOf("'" + value + "'") !== -1) {
+        allCards[k].classList.add('selected');
+      }
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
